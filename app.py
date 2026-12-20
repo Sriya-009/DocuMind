@@ -188,23 +188,40 @@ with st.sidebar:
     else:documents.sort(key=lambda x:x.get("created_at",""),reverse=True)
     st.caption(f"{len(documents)} document(s)")
     # Keep the Q&A selector independent from the filename filter used for the visible library list.
-    options={doc_label(d):d["document_id"] for d in db.list_documents()}
-    default=[k for k,v in options.items() if v in st.session_state.selected_docs]
-    selection_key=f"library_selection_{st.session_state.conversation_id}"
+    options = {doc_label(d): d["document_id"] for d in db.list_documents()}
+    selection_key = f"library_selection_{st.session_state.conversation_id}"
+
+    # Initialize or clean the widget state before creating the widget.
     if selection_key not in st.session_state:
-        st.session_state[selection_key]=default
+        st.session_state[selection_key] = [
+            label for label, document_id in options.items()
+            if document_id in st.session_state.selected_docs
+        ]
     else:
-        st.session_state[selection_key]=[label for label in st.session_state[selection_key] if label in options]
-        selected=st.multiselect(
-            "Documents used for Q&A",
-            list(options),
-            key=selection_key
+        st.session_state[selection_key] = [
+            label for label in st.session_state[selection_key]
+            if label in options
+        ]
+
+    selected = st.multiselect(
+        "Documents used for Q&A",
+        options=list(options.keys()),
+        key=selection_key,
+    )
+
+    st.session_state.selected_docs = [
+        options[label] for label in selected if label in options
+    ]
+    persisted_selection = (
+        st.session_state.conversation_id,
+        tuple(st.session_state.selected_docs),
+    )
+    if st.session_state.get("_persisted_doc_selection") != persisted_selection:
+        set_conversation_documents(
+            st.session_state.conversation_id,
+            st.session_state.selected_docs,
         )
-    st.session_state.selected_docs=[options[k] for k in selected if k in options]
-    persisted_selection=(st.session_state.conversation_id,tuple(st.session_state.selected_docs))
-    if st.session_state.get("_persisted_doc_selection")!=persisted_selection:
-        set_conversation_documents(st.session_state.conversation_id,st.session_state.selected_docs)
-        st.session_state["_persisted_doc_selection"]=persisted_selection
+        st.session_state["_persisted_doc_selection"] = persisted_selection
     for d in documents:
         with st.expander(f"📄 {d['filename']} · {d.get('status','indexed')}"):
             source_path=Path(d["stored_path"])
