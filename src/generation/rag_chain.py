@@ -68,6 +68,9 @@ def extract_claims(answer: str) -> list[dict]:
     )
 
     data = _json(get_llm().invoke(prompt))
+    print("\n========== RAW GEMINI AUDIT ==========")
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+    print("======================================\n")
 
     return [
         {
@@ -137,6 +140,9 @@ def verify_extracted_claims(
     )
 
     data = _json(get_llm().invoke(prompt))
+    print("\n========== RAW GEMINI AUDIT ==========")
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+    print("======================================\n")
     by_id = {
         x.get("claim_id"): x
         for x in data.get("claims", [])
@@ -164,7 +170,11 @@ def verify_extracted_claims(
             claim["claim"],
             evidence_text,
         )
-
+        print("\n========== NUMERIC DEBUG ==========")
+        print("CLAIM:", repr(claim["claim"]))
+        print("EVIDENCE:", repr(evidence_text))
+        print("NUMERIC AUDIT:", numeric_audit)
+        print("===================================\n")
         numeric_supported = numeric_audit["valid"]
 
         conflicting_ids = [

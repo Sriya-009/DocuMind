@@ -461,7 +461,7 @@ def validate_claim_evidence_literals(
                 masked[pos] = " "
 
         return {
-            token.replace(",", "").replace(" ", "").lower()
+            re.sub(r"[\s,]+", "", token).casefold()
             for token in re.findall(
                 r"(?<![A-Za-z])(?:[$₹€£]\s*)?"
                 r"\d[\d,]*(?:\.\d+)?\s*%?",
