@@ -195,7 +195,11 @@ with st.sidebar:
         st.session_state[selection_key]=default
     else:
         st.session_state[selection_key]=[label for label in st.session_state[selection_key] if label in options]
-    selected=st.multiselect("Documents used for Q&A",list(options),default=default,key=selection_key)
+        selected=st.multiselect(
+            "Documents used for Q&A",
+            list(options),
+            key=selection_key
+        )
     st.session_state.selected_docs=[options[k] for k in selected if k in options]
     persisted_selection=(st.session_state.conversation_id,tuple(st.session_state.selected_docs))
     if st.session_state.get("_persisted_doc_selection")!=persisted_selection:
