@@ -108,12 +108,16 @@ def _is_non_factual_intro(sentence: str) -> bool:
     value = re.sub(r"\s+", " ", value).strip().casefold()
 
     patterns = (
-        # Example: "Based on the provided evidence, the compliance rules are:"
-        r"^based on (?:the )?(?:provided )?evidence,? the [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
-        # Example: "The following compliance rules are:"
+        # Examples: "Based on the provided document, the compliance rules are:"
+        # and "Based on the provided evidence, the compliance rules are:"
+        r"^based on (?:the )?(?:provided )?(?:document|documents|evidence),? "
+        r"the [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
+        # Examples: "The following compliance rules are:" and
+        # "The compliance rules are:"
         r"^the following [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
-        # Example: "The compliance rules are:"
         r"^the [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
+        # Short neutral introductions ending in a colon.
+        r"^(?:here are|these are) (?:the )?[a-z][a-z0-9 _-]{0,60}:$",
     )
     return any(re.fullmatch(pattern, value) for pattern in patterns)
 
