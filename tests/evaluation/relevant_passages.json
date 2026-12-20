@@ -1,0 +1,4 @@
+[
+  {"question_id":"direct_001","relevant_chunk_ids":["sample_chunk_001"]},
+  {"question_id":"followup_001","relevant_chunk_ids":["sample_chunk_002"]}
+]

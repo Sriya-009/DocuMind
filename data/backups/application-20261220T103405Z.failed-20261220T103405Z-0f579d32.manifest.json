@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-20T10:34:05.566130+00:00",
+  "status": "failed",
+  "sqlite_file": "documind.sqlite3",
+  "chroma_directory": "chroma_db",
+  "uploads_directory": "uploads",
+  "source_files": [],
+  "completed_at": "2026-12-20T10:35:05.160202+00:00",
+  "sqlite_integrity": "ok",
+  "chroma_integrity": "ok",
+  "sqlite_validation": {
+    "fts_rows": 0,
+    "chunk_rows": 0,
+    "active_documents": 0
+  },
+  "chroma_validation": {
+    "vector_records": 0,
+    "active_versions_checked": 0
+  },
+  "note": "Stop all writers for a consistent multi-process backup.",
+  "failed_at": "2026-12-20T10:35:05.189410+00:00",
+  "failure_reason": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\A\\\\OneDrive\\\\Desktop\\\\PROJECTS\\\\DocuMind-AI\\\\data\\\\backups\\\\application-20261220T103405Z.0f579d3227274c7ba0d28098865bc5b7.partial' -> 'C:\\\\Users\\\\A\\\\OneDrive\\\\Desktop\\\\PROJECTS\\\\DocuMind-AI\\\\data\\\\backups\\\\application-20261220T103405Z'"
+}

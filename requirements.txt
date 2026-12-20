@@ -1,0 +1,27 @@
+# Target runtime: CPython 3.14.6. Validate platform wheel availability before deployment.
+streamlit>=1.45,<2
+python-dotenv>=1.0.1,<2
+pypdf>=5.4,<7
+langchain>=0.3.25
+langchain-core>=0.3.60
+langchain-text-splitters>=0.3.8
+langchain-google-genai>=2.1
+langchain-huggingface>=0.2
+langchain-chroma>=0.2
+langgraph>=0.4,<2
+langgraph-checkpoint-sqlite>=2.0
+chromadb>=1.0
+sentence-transformers>=4.1
+torch>=2.7
+pydantic>=2.11
+pytest>=8.3
+python-docx>=1.1
+pandas>=2.2
+openpyxl>=3.1
+python-pptx>=1.0
+PyMuPDF>=1.25
+pytesseract>=0.3.13
+Pillow>=11
+tenacity>=9
+psutil>=6
+reportlab>=4.2,<5

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+data/uploads/*
+!data/uploads/.gitkeep
+data/chroma_db/*
+!data/chroma_db/.gitkeep
+data/*.sqlite3
+*.log
+\ndata/backups/\n*.uploading\n*.backup\nrequirements-lock-py3146.txt\n

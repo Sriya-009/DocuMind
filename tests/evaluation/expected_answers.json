@@ -1,0 +1,5 @@
+[
+  {"id":"direct_001","expected_answer":"Populate from a labelled sample PDF before benchmarking.","must_cite":true},
+  {"id":"followup_001","expected_answer":"Populate after defining the preceding conversation and sample policy.","must_cite":true},
+  {"id":"unanswerable_001","expected_answer":"Insufficient evidence response.","must_cite":false}
+]
