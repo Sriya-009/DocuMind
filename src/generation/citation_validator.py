@@ -97,6 +97,27 @@ def _split_sentences(text: str) -> list[str]:
     ]
 
 
+def _is_non_factual_intro(sentence: str) -> bool:
+    """Recognize narrow list-introduction phrases, not factual statements.
+
+    These phrases only announce that a list follows. They do not exempt the
+    list items themselves from citation or claim-level validation.
+    """
+    value = CITATION_RE.sub("", str(sentence or ""))
+    value = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", value)
+    value = re.sub(r"\s+", " ", value).strip().casefold()
+
+    patterns = (
+        # Example: "Based on the provided evidence, the compliance rules are:"
+        r"^based on (?:the )?(?:provided )?evidence,? the [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
+        # Example: "The following compliance rules are:"
+        r"^the following [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
+        # Example: "The compliance rules are:"
+        r"^the [a-z][a-z0-9 _-]{0,60} (?:are|include):$",
+    )
+    return any(re.fullmatch(pattern, value) for pattern in patterns)
+
+
 def validate_citations(answer: str, documents: list[dict]) -> dict:
     """Validate citations against retrieved documents."""
 
@@ -135,6 +156,10 @@ def validate_citations(answer: str, documents: list[dict]) -> dict:
 
     for sentence in sentences:
         if re.search(r"\[Source:", sentence, re.I):
+            continue
+
+        # Ignore narrowly recognized list-introduction framing only.
+        if _is_non_factual_intro(sentence):
             continue
 
         # Ignore headings and short conversational labels.
@@ -288,6 +313,7 @@ def validate_claim_level_citations(
         if (
             len(re.findall(r"\w+", sentence)) < 5
             or sentence.startswith("#")
+            or _is_non_factual_intro(sentence)
         ):
             continue
 
