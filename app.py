@@ -83,9 +83,8 @@ def _cached_pdf_page(path_text: str, modified_ns: int, page_number: int):
         pix=pdf[page_number-1].get_pixmap(matrix=fitz.Matrix(1.25,1.25))
         return pix.tobytes("png")
 
-@st.cache_resource
 def _process_startup_maintenance():
-    """Run crash recovery and reconciliation once per Streamlit process, not per widget rerun."""
+    """Run storage recovery and reconciliation only when an administrator requests it."""
     report={"backup":None,"recovery":None,"keyword_backfill":[],"restore_recovery":[]}
     try:
         from src.database.backup import backup_if_due,recover_interrupted_restores
@@ -101,9 +100,9 @@ def _process_startup_maintenance():
         log.exception("Startup storage maintenance was incomplete; retry after restart.")
     return report
 
-_startup_report=_process_startup_maintenance()
-recovered=_startup_report.get("recovery") or {}
-backfilled=_startup_report.get("keyword_backfill") or []
+# Do not run expensive backup/recovery/index maintenance during page startup.
+# It is available from Settings and runs only after the user clicks the button.
+recovered = st.session_state.get("maintenance_recovery", {})
 if "conversation_id" not in st.session_state:st.session_state.conversation_id=uuid.uuid4().hex
 if "messages" not in st.session_state:st.session_state.messages=[]
 if "selected_docs" not in st.session_state:st.session_state.selected_docs=[]
@@ -458,6 +457,26 @@ with analytics:
             st.info(f"Suggested threshold: {calibrated['threshold']:.4f}. Validate on a held-out set before updating RERANK_RELEVANCE_THRESHOLD.")
         except Exception as exc:st.error(f"Could not calibrate threshold: {exc}")
 with settings_tab:
+    st.subheader("Storage maintenance")
+    st.caption(
+        "Run backup checks, interrupted-restore recovery, ingestion recovery, "
+        "keyword-index backfill and SQLite optimization on demand."
+    )
+    if st.button("Run storage maintenance", type="primary", use_container_width=True):
+        with st.spinner("Running storage maintenance. This may take a while..."):
+            try:
+                maintenance_report = _process_startup_maintenance()
+                st.session_state["maintenance_recovery"] = maintenance_report.get("recovery") or {}
+                st.success("Storage maintenance finished. Review the report below.")
+                st.json(maintenance_report)
+            except Exception as exc:
+                log.exception("Manual storage maintenance failed.")
+                st.error(f"Storage maintenance failed: {exc}")
+
+    if st.session_state.get("maintenance_recovery"):
+        recovered = st.session_state["maintenance_recovery"]
+
+    st.divider()
     st.subheader("Application health")
     status=health_check()
     st.json(status)
