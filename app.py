@@ -156,21 +156,89 @@ with st.sidebar:
     st.divider()
     st.subheader("Document library")
     uploads=st.file_uploader("Upload documents",type=["pdf","docx","txt","csv","xlsx","pptx"],accept_multiple_files=True)
-    if uploads and st.button("Process documents",type="primary",use_container_width=True):
-        progress=st.progress(0)
-        for i,file in enumerate(uploads):
+    
+    if uploads and st.button(
+        "Process documents",
+        type="primary",
+        use_container_width=True
+    ):
+        total_files = len(uploads)
+        successful = 0
+        failed = 0
+        skipped = 0
+
+        progress = st.progress(0)
+        status_text = st.empty()
+
+        for i, file in enumerate(uploads, start=1):
+            status_text.info(
+                f"Processing document {i}/{total_files}: {file.name}"
+            )
+
             try:
-                payload=file.getvalue()
-                if len(payload)>settings.max_upload_mb*1024*1024:
-                    st.error(f"{file.name}: exceeds the {settings.max_upload_mb} MB upload limit.")
+                payload = file.getvalue()
+
+                if not payload:
+                    failed += 1
+                    st.error(f"{file.name}: The uploaded file is empty.")
+
+                elif len(payload) > settings.max_upload_mb * 1024 * 1024:
+                    skipped += 1
+                    st.warning(
+                        f"{file.name}: Exceeds the "
+                        f"{settings.max_upload_mb} MB upload limit."
+                    )
+
                 else:
-                    result=ingest_document(file.name,payload)
-                    (st.success if result["status"]=="indexed" else st.info)(result["message"])
+                    result = ingest_document(file.name, payload)
+
+                    if result.get("status") == "indexed":
+                        successful += 1
+                        st.success(result.get(
+                            "message",
+                            f"{file.name} indexed successfully."
+                        ))
+                    else:
+                        failed += 1
+                        st.error(result.get(
+                            "message",
+                            f"{file.name}: Document indexing failed."
+                        ))
+
             except Exception as exc:
-                log.exception("Document upload failed: %s",file.name)
+                failed += 1
+                log.exception(
+                    "Document upload failed: %s",
+                    file.name
+                )
                 st.error(f"{file.name}: {exc}")
-            progress.progress((i+1)/len(uploads))
-        st.rerun()
+
+            progress.progress(i / total_files)
+
+        status_text.empty()
+
+        st.subheader("Document processing summary")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Indexed", successful)
+        col2.metric("Failed", failed)
+        col3.metric("Skipped", skipped)
+
+        if successful:
+            st.success(
+                f"Successfully indexed {successful} document(s)."
+            )
+
+        if failed or skipped:
+            st.warning(
+                "Some documents were not indexed. "
+                "Check the messages above."
+            )
+
+        if successful:
+            st.rerun()
+
     documents=db.list_documents()
     query=st.text_input("Search library",placeholder="Find a filename…")
     filter_col1,filter_col2=st.columns(2)
